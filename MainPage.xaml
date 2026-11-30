@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BrickBreaker.MainPage"
+             Title="">
+
+    <Grid
+        x:Name="MainGrid"
+        RowDefinitions="45, 600, Auto">
+        
+        <Grid 
+            x:Name="ScoreBoard"
+            ColumnDefinitions="*, *, *, Auto"
+            RowDefinitions="*"
+            WidthRequest="730"
+            HeightRequest="45"
+            VerticalOptions="Start"
+            >
+
+            <Label
+                x:Name="TimerLbl"
+                Text="Time: 100"/>
+
+            <Image
+                Source="leaderboard.png"
+                ZIndex="-1"
+                Aspect="AspectFill"
+                Grid.Row="0"/>
+
+            <Label
+                x:Name="ScoreLbl"
+                Text="Score: 0"
+                Grid.Column="1"
+                FontSize="16"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                TextColor="Black"/>
+
+            <Image
+                Source="leaderboard.png"
+                ZIndex="-1"
+                Aspect="AspectFill"
+                Grid.Column="1"/>
+
+            <Label
+                x:Name="LevelLbl"
+                Text="Level 1"
+                Grid.Column="2"
+                FontSize="16"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                TextColor="Black"/>
+
+            <Image
+                Source="leaderboard.png"
+                ZIndex="-1"
+                Aspect="AspectFill"
+                Grid.Column="2"/>
+
+            <Grid
+                Grid.Column="3"
+                ColumnDefinitions="Auto, Auto"
+                HorizontalOptions="End"
+                ColumnSpacing="20">
+                
+                <Button
+                    x:Name="SettingsBtn"
+                    HeightRequest="0.5"
+                    WidthRequest="0.5"
+                    BackgroundColor="LightGray"
+                    ImageSource="settingsicon.png"
+                    Grid.Column="0"/>
+
+                <Button
+                    x:Name="PauseBtn"
+                    HeightRequest="0.5"
+                    WidthRequest="0.5"
+                    BackgroundColor="LightGray"
+                    ImageSource="pauseicon.png"
+                    Grid.Column="1"/>
+
+            </Grid>
+
+            <Image
+                Grid.Column="3"
+                ZIndex="-1"
+                Aspect="AspectFill"
+                Source="leaderboard.png"/>
+
+        </Grid>
+
+        <Grid
+            x:Name="GameGrid"
+            RowDefinitions="*, *, *"
+            ColumnDefinitions="*, *, *"
+            Grid.Row="1"
+            HorizontalOptions="Center"
+            VerticalOptions="Center">   
+
+            <Image
+                Source="redbrick.png"
+                Grid.Row="0"
+                Grid.Column="0"/>
+
+            <Image
+                x:Name="Ball"
+                Source="football.png"
+                Grid.Row="1"
+                Grid.Column="0"/>
+
+
+        </Grid>
+
+    </Grid>
+
+    
+
+</ContentPage>
