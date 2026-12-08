@@ -4,115 +4,78 @@
              x:Class="BrickBreaker.MainPage"
              Title="">
 
-    <Grid
-        x:Name="MainGrid"
-        RowDefinitions="45, 600, Auto">
+    <Grid x:Name="GameGrid" RowDefinitions="Auto,*" Padding="8">
+
+        <!-- Score bar -->
+        <Grid Grid.Row="0" ColumnDefinitions="* ,* ,Auto" Padding="8,4">
+            <Label x:Name="ScoreLabel"
+               Text="SCORE: 0"
+               TextColor="White"
+               FontSize="20"
+               FontAttributes="Bold"
+               VerticalTextAlignment="Center"
+               Grid.Column="0"/>
+
+            <Label x:Name="TimeLabel"
+                   Text="TIME: 0"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   VerticalTextAlignment="Center"
+                   Grid.Column="1"/>
+
+            <Label x:Name="LivesLabel"
+               Text="❤❤❤"
+               FontSize="20"
+               VerticalTextAlignment="Center"
+               Grid.Column="2"/>
+
+        </Grid>
+
+        <!-- Game area -->
+        <Border Grid.Row="1"
+            Stroke="#2E2E5E"
+            StrokeThickness="2"
+            BackgroundColor="#12122B"
+            Padding="0">
+
+            <AbsoluteLayout x:Name="GameArea" Grid.Row="1">
+                <!-- The ball -->
+                    <Button     x:Name="StartButton"
+                                Text="TAP TO START"
+                                TextColor="White"
+                                FontSize="28"
+                                FontAttributes="Bold"
+                                AbsoluteLayout.LayoutFlags="None"
+                                AbsoluteLayout.LayoutBounds="600, 300"
+                                InputTransparent="True" 
+                                BackgroundColor="DeepPink"
+                                Clicked ="StartButton_Clicked"
+                                IsVisible="True"/>
+
+                <BoxView    x:Name="Ball"
+                            WidthRequest="15" HeightRequest="15"
+                            BackgroundColor="Yellow"
+                            CornerRadius="100"
+                            AbsoluteLayout.LayoutFlags="None"
+                            AbsoluteLayout.LayoutBounds="0,0,20,20" 
+                            IsVisible="False"/>
+
+                <!-- The paddle -->
+                <Border x:Name="Paddle"
+                        HeightRequest="12" WidthRequest="80"
+                        BackgroundColor="White"
+                        Padding="0"
+                        AbsoluteLayout.LayoutFlags="None"
+                        AbsoluteLayout.LayoutBounds="0,0,80,12" 
+                        IsVisible="False"/>
+            </AbsoluteLayout>
+
+        </Border>
+
+        <!-- Start button -->
         
-        <Grid 
-            x:Name="ScoreBoard"
-            ColumnDefinitions="*, *, *, Auto"
-            RowDefinitions="*"
-            WidthRequest="730"
-            HeightRequest="45"
-            VerticalOptions="Start"
-            >
-
-            <Label
-                x:Name="TimerLbl"
-                Text="Time: 100"/>
-
-            <Image
-                Source="leaderboard.png"
-                ZIndex="-1"
-                Aspect="AspectFill"
-                Grid.Row="0"/>
-
-            <Label
-                x:Name="ScoreLbl"
-                Text="Score: 0"
-                Grid.Column="1"
-                FontSize="16"
-                VerticalOptions="Center"
-                HorizontalOptions="Center"
-                TextColor="Black"/>
-
-            <Image
-                Source="leaderboard.png"
-                ZIndex="-1"
-                Aspect="AspectFill"
-                Grid.Column="1"/>
-
-            <Label
-                x:Name="LevelLbl"
-                Text="Level 1"
-                Grid.Column="2"
-                FontSize="16"
-                VerticalOptions="Center"
-                HorizontalOptions="Center"
-                TextColor="Black"/>
-
-            <Image
-                Source="leaderboard.png"
-                ZIndex="-1"
-                Aspect="AspectFill"
-                Grid.Column="2"/>
-
-            <Grid
-                Grid.Column="3"
-                ColumnDefinitions="Auto, Auto"
-                HorizontalOptions="End"
-                ColumnSpacing="20">
-                
-                <Button
-                    x:Name="SettingsBtn"
-                    HeightRequest="0.5"
-                    WidthRequest="0.5"
-                    BackgroundColor="LightGray"
-                    ImageSource="settingsicon.png"
-                    Grid.Column="0"/>
-
-                <Button
-                    x:Name="PauseBtn"
-                    HeightRequest="0.5"
-                    WidthRequest="0.5"
-                    BackgroundColor="LightGray"
-                    ImageSource="pauseicon.png"
-                    Grid.Column="1"/>
-
-            </Grid>
-
-            <Image
-                Grid.Column="3"
-                ZIndex="-1"
-                Aspect="AspectFill"
-                Source="leaderboard.png"/>
-
-        </Grid>
-
-        <Grid
-            x:Name="GameGrid"
-            RowDefinitions="*, *, *"
-            ColumnDefinitions="*, *, *"
-            Grid.Row="1"
-            HorizontalOptions="Center"
-            VerticalOptions="Center">   
-
-            <Image
-                Source="redbrick.png"
-                Grid.Row="0"
-                Grid.Column="0"/>
-
-            <Image
-                x:Name="Ball"
-                Source="football.png"
-                Grid.Row="1"
-                Grid.Column="0"/>
-
-
-        </Grid>
 
     </Grid>
-
-    
 
 </ContentPage>
