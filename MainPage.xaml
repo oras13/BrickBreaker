@@ -39,37 +39,11 @@
             BackgroundColor="#12122B"
             Padding="0">
 
-            <AbsoluteLayout x:Name="GameArea" Grid.Row="1">
-                <!-- The ball -->
-                    <Button     x:Name="StartButton"
-                                Text="TAP TO START"
-                                TextColor="White"
-                                FontSize="28"
-                                FontAttributes="Bold"
-                                AbsoluteLayout.LayoutFlags="None"
-                                AbsoluteLayout.LayoutBounds="600, 300"
-                                InputTransparent="True" 
-                                BackgroundColor="DeepPink"
-                                Clicked ="StartButton_Clicked"
-                                IsVisible="True"/>
-
-                <BoxView    x:Name="Ball"
-                            WidthRequest="15" HeightRequest="15"
-                            BackgroundColor="Yellow"
-                            CornerRadius="100"
-                            AbsoluteLayout.LayoutFlags="None"
-                            AbsoluteLayout.LayoutBounds="0,0,20,20" 
-                            IsVisible="False"/>
-
-                <!-- The paddle -->
-                <Border x:Name="Paddle"
-                        HeightRequest="12" WidthRequest="80"
-                        BackgroundColor="White"
-                        Padding="0"
-                        AbsoluteLayout.LayoutFlags="None"
-                        AbsoluteLayout.LayoutBounds="0,0,80,12" 
-                        IsVisible="False"/>
-            </AbsoluteLayout>
+            <GraphicsView 
+                x:Name="GameArea"                
+                StartInteraction="OnTouch"
+                StartHoverInteraction="OnTouch"
+                Grid.Row="1"/>
 
         </Border>
 

@@ -4,12 +4,10 @@ using System.Text;
 
 namespace BrickBreaker
 {
-    internal class Brick
+    class Brick : GameObject
     {
 
         //variables to hold the brick's position and size
-        public double brickX { get; set; }
-        public double brickY { get; set; }
         public double brickWidth { get; set; }
         public double brickHeight { get; set; }
         //game info, default hit points and score awarded 
@@ -17,10 +15,10 @@ namespace BrickBreaker
         public int points { get; set; } = 10;
 
         //constructor of brick object, takes in position and size parameters
-        public Brick(float x, float y, float width, float height)
+        public Brick(double x, double y, double width, double height)
         {
-            brickX = x;
-            brickY = y;
+            X = x;
+            Y = y;
             brickWidth = width;
             brickHeight = height;
         }

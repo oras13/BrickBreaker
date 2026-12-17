@@ -1,144 +1,96 @@
 ﻿using Microsoft.Maui.Layouts;
+using System.Diagnostics;
 
 namespace BrickBreaker
 
 {
     public partial class MainPage : ContentPage
     {
-        private double ballx = 0, bally = 0;
-        private double velocityx = 4, velocityy = -4;
-        private const double BallSize = 20;
+        //utility variables for the game, whether the game is playing, if ball is moving, score and time passed, best score
         private bool gamePlaying = false;
         private bool ballMoving = false;
         private int score = 0;
         private double timePassed = 0;
         private int bestScore = 0;
-        private int[] position = [0, 0];
-        private double brickPadding = 5;
-
-        //timer utility
-        private IDispatcherTimer gameTimer = null!;
-        private Border brick;
-        private readonly List<Brick> bricks = new();
+        private Drawable drawable;
+        private CurrentGame currentGame = new CurrentGame();
+        //timer utility, stopwatch to measure elapsed time
+        private readonly IDispatcherTimer gameTimer;
+        private readonly Stopwatch stopwatch = new Stopwatch();
+        
+        
 
         public MainPage()
         {
             InitializeComponent();
 
-            //initialize the timer
-            InitializeTimer();
+            drawable = new Drawable(currentGame);
 
+            GameArea.Drawable = drawable;
+
+            //initialize the timer
+            gameTimer = Dispatcher.CreateTimer();
+            gameTimer.Interval = TimeSpan.FromMilliseconds(16); // roughly 60 FPS
+            gameTimer.Tick += OnGameTick;
+            stopwatch.Start();
+            gameTimer.Start();
         }
 
         //initialize timer method 
-        private void InitializeTimer()
+        private void OnGameTick(object sender, EventArgs e)
         {
-            gameTimer = Dispatcher.CreateTimer();
-            gameTimer.Interval = TimeSpan.FromMicroseconds(16);
-            gameTimer.Tick += TimerTick;
+            double deltaTime = stopwatch.Elapsed.TotalSeconds;
+            stopwatch.Restart();
 
-        }
-
-        private async void StartButton_Clicked(object sender, EventArgs e)
-        {
-            await GameStart();
-        }
-
-        public async Task GameStart()
-        {
-            gamePlaying = true;
-
-            timePassed = 0;
-            ScoreLabel.Text = $"Score: {score}";
-            TimeLabel.Text = $"Time: {timePassed}";
-
-            InitializeTimer();
-            gameTimer?.Start();
-
-            await BuildBricks();
-            GameArea.IsVisible = true;
-            StartButton.IsVisible = false;
-        }
-
-        
-
-        private async Task BuildBricks()
-        {
-            int columns = 7, rows = 4;
-            double padding = 5;
-
-            //clears the existing board
-            foreach (var brick in bricks) if (brick.View is var v) GameArea.Children.Remove(v);
-                GameArea.Children.Clear();
-                bricks.Clear();
-
-            //get parameters for the game area
-            double gameWidth = GameArea.Width;
-            double gameHight = GameArea.Height;
-            double brickWidth = (gameWidth - padding * (columns + 1));
-            double brickHeight = (gameHight - padding * (rows + 1));
-
-            if (gameWidth <= 0 || gameHight <= 0)
+            if (deltaTime >= 0.1) // Cap deltaTime to avoid large jumps
             {
+                deltaTime = 0.1;
+            }
+
+            if (GameArea.Width <= 0 || GameArea.Height <= 0)
+            {
+                return; // Skip update if game area dimensions are not valid
+            }
+
+            // Update the game state, stop timer and stopwatch 
+            if (currentGame.isGameOver)
+            {
+                gameTimer?.Stop();
+                stopwatch.Stop();
                 return;
             }
 
-            for (double row = 0; row < rows; row++)
-            {
-                for (double col = 0; col < columns; col++)
-                {
-                    GameArea.Add(brick = new Border
-                    {
-                        BackgroundColor = Colors.DeepPink,
-                        Padding = 0,
-                        HeightRequest = brickHeight,
-                        WidthRequest = brickWidth
-                    });
+            //sets the paddle's position to be at the bottom of the game area, and ensures it doesn't go outside the game area
+            currentGame.paddle.Y = GameArea.Height - currentGame.paddle.paddleHeight - 10;
+            currentGame.paddle.holdInArea(GameArea.Width);
 
-                    GameArea.Children.Add(brick);
-                    bricks.Add(new Brick { View = brick });
+            //starts move ball method 
+            currentGame.ball.moveBall(deltaTime);
+
+            //handles the result of the ball falling off (:( ), updates lives and sets game over state when lives hit 0
+            if (currentGame.ball.ballFellOff(GameArea.Height))
+            {
+                currentGame.lives--;
+                if (currentGame.lives == 0)
+                {
+                    currentGame.isGameOver = true;
+                } else
+                {
+                    currentGame.ball.resetBall(currentGame.paddle.X + currentGame.paddle.paddleWidth / 2, currentGame.paddle.Y - 30);
                 }
             }
+
+            currentGame.ball.bounceWalls(GameArea.Width, GameArea.Height);
+            currentGame.ball.bouncePaddle(currentGame.paddle);
+
+            GameArea.Invalidate();
         }
 
-        private void TimerTick(object sender, EventArgs e)
+        public void OnTouch(object sender, TouchEventArgs e)
         {
-            timePassed += timePassed * 0.001;
-
-            TimeLabel.Text = $"Time: {timePassed}";
-
+            double touchX = e.Touches[0].X;
+            currentGame.paddle.movePaddle(touchX, GameArea.Width);
         }
 
-        public async void GameLoop()
-        {
-
-        }
-
-        public async Task UpdateGamestate()
-        {
-
-        }
-
-        public async Task MoveBalls()
-        {
-
-        }
-
-        public async Task DrawUI()
-        {
-            
-        }
-
-        
-
-        public async Task CheckCollisions()
-        {
-
-        }
-
-        public async Task UpdateScore()
-        {
-
-        }
     }
 }
