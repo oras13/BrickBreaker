@@ -15,6 +15,7 @@ namespace BrickBreaker
         
         public int lives { get; set; } = 3;
         public int[] level { get; set; } = { 1, 2, 3 };
+        public int currentLevel { get; set; } = 0;
         public bool isGameOver { get; set; } = false;
 
         //game objects, ball, bricks and paddle, implemented from interface CurrentGame
@@ -70,7 +71,21 @@ namespace BrickBreaker
             lives = 3;
             score = 0;
             timePassed = 0;
-            await LayBricksLV1(GameArea.Height, GameArea.Width);
+            switch(currentLevel)
+            {
+                case 0:
+                    await LayBricksLV1(GameArea.Height, GameArea.Width);
+                    break;
+                case 1:
+                    BuildBricksLv2();
+                    break;
+                case 2:
+                    BuildBricksLv3();
+                    break;
+                default:
+                    await LayBricksLV1(GameArea.Height, GameArea.Width);
+                    break;
+            }
             ball.ballMoving = true;
             paddle.X = GameArea.Width / 2 - paddle.paddleWidth / 2;
             paddle.Y = GameArea.Height - paddle.paddleHeight - 40;
@@ -78,7 +93,7 @@ namespace BrickBreaker
         }
 
         //initialize timer method 
-        private void OnGameTick(object sender, EventArgs e)
+        private async void OnGameTick(object sender, EventArgs e)
         {
             double deltaTime = stopwatch.Elapsed.TotalSeconds;
             stopwatch.Restart();
@@ -94,7 +109,7 @@ namespace BrickBreaker
             if (isGameOver)
             {
                 gameTimer?.Stop();
-                stopwatch.Stop();
+                stopwatch?.Stop();
                 return;
             }
 
@@ -131,7 +146,11 @@ namespace BrickBreaker
                 }
             }
 
-            if 
+            if (bricks.Count == 0)
+            {
+                await Task.Delay(500); // Optional: Add a small delay before finishing the level
+                LevelFinish();
+            }
 
             GameArea.Invalidate();
         }
@@ -178,7 +197,6 @@ namespace BrickBreaker
                     {
                         break; // Exit the inner loop if the brick exceeds the right or bottom boundary
                     }
-                    await Task.Delay(50); // Simulate some delay
                     count++;
                     bricks.Add(new Brick(x, y, brickWidth, brickHeight));
                     
@@ -223,6 +241,44 @@ namespace BrickBreaker
                     double y = row * (brickHeight + spacing);
                     bricks.Add(new Brick(x, y, brickWidth, brickHeight));
                 }
+            }
+        }
+
+        public void LevelFinish()
+        {
+            //makes the game area invisible, ups the level count, turns on the end game message
+            GameArea.IsVisible = false;
+            LevelFinishBorder.IsVisible = true;
+            currentLevel++;
+
+            //stops the game and timer
+            gamePlaying = false;
+            gameTimer?.Stop();
+            stopwatch?.Stop();
+
+            //if the playes has finished all levels , display a message and disable the next level button, else display the next level button
+            if (currentLevel > 3)
+            {
+                LevelFinishLabel.Text = "Congratulations! You've completed all levels!";
+                NextLevelButton.IsVisible = false;
+            }
+            else
+            {
+                LevelFinishLabel.Text = $"Level {currentLevel} Complete!";
+                NextLevelButton.IsVisible = true;
+            }
+        }
+
+        public void OnNextLevelButtonClicked(object sender, EventArgs e)
+        {
+            LevelFinishBorder.IsVisible = false;
+            GameArea.IsVisible = true;
+            gamePlaying = true;
+            gameTimer.Start();
+            stopwatch.Start();
+            if (currentLevel <= 3)
+            {
+                currentLevel++;
             }
         }
     }
