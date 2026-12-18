@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace BrickBreaker
+﻿namespace BrickBreaker
 {
-    class GameObject 
+    public abstract class GameObject 
     {
         //general x and y positions for all game objects
         public double X { get; set; }

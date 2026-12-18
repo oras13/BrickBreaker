@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace BrickBreaker
+﻿namespace BrickBreaker
 {
-    class Brick : GameObject
+    public class Brick : GameObject
     {
 
         //variables to hold the brick's position and size
@@ -22,5 +18,6 @@ namespace BrickBreaker
             brickWidth = width;
             brickHeight = height;
         }
+
     }
 }

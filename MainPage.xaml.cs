@@ -13,27 +13,69 @@ namespace BrickBreaker
         private double timePassed = 0;
         private int bestScore = 0;
         private Drawable drawable;
-        private CurrentGame currentGame = new CurrentGame();
-        //timer utility, stopwatch to measure elapsed time
-        private readonly IDispatcherTimer gameTimer;
-        private readonly Stopwatch stopwatch = new Stopwatch();
         
+        public int lives { get; set; } = 3;
+        public int[] level { get; set; } = { 1, 2, 3 };
+        public bool isGameOver { get; set; } = false;
+
+        //game objects, ball, bricks and paddle, implemented from interface CurrentGame
+        public List<Brick> bricks = new List<Brick>();
+        public Paddle paddle = new Paddle(0, 0);
+        public Ball ball = new Ball(200, 400);
+        
+
+        //timer utility, stopwatch to measure elapsed time
+        public readonly IDispatcherTimer gameTimer;
+        public readonly Stopwatch stopwatch = new Stopwatch();
+
         
 
         public MainPage()
         {
             InitializeComponent();
 
-            drawable = new Drawable(currentGame);
+            //declare timer
+            gameTimer = Dispatcher.CreateTimer();
+        }
 
+        public async void OnStartButtonClicked(object sender, EventArgs e)
+        {
+            //drawable object to handle the drawing of the game objects, takes in the current game as a parameter
+            drawable = new Drawable(this);
+
+            //sets the drawable object to the graphics view, which will call the Draw method of the drawable object to draw the game objects
             GameArea.Drawable = drawable;
 
+            //starts the game, disables the start button and makes it invisible
+            StartGame();
+            Timer();
+            StartButton.IsEnabled = false; 
+            StartButton.IsVisible = false; // Disable the start button after starting the game
+
+            //call timer method to start the game loop
+        }
+
+        public void Timer()
+        {
             //initialize the timer
-            gameTimer = Dispatcher.CreateTimer();
             gameTimer.Interval = TimeSpan.FromMilliseconds(16); // roughly 60 FPS
             gameTimer.Tick += OnGameTick;
             stopwatch.Start();
             gameTimer.Start();
+        }
+
+        public async Task StartGame()
+        {
+            //reset game variables and start the game
+            isGameOver = false;
+            lives = 3;
+            score = 0;
+            timePassed = 0;
+            await LayBricks(GameArea.Height, GameArea.Width);
+            ballMoving = true;
+            paddle.X = GameArea.Width / 2 - paddle.paddleWidth / 2;
+            paddle.Y = GameArea.Height - paddle.paddleHeight - 40;
+            ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
         }
 
         //initialize timer method 
@@ -41,11 +83,8 @@ namespace BrickBreaker
         {
             double deltaTime = stopwatch.Elapsed.TotalSeconds;
             stopwatch.Restart();
-
-            if (deltaTime >= 0.1) // Cap deltaTime to avoid large jumps
-            {
-                deltaTime = 0.1;
-            }
+            timePassed += deltaTime;
+            TimeLabel.Text = $"Time: {timePassed:F0}s";
 
             if (GameArea.Width <= 0 || GameArea.Height <= 0)
             {
@@ -53,7 +92,7 @@ namespace BrickBreaker
             }
 
             // Update the game state, stop timer and stopwatch 
-            if (currentGame.isGameOver)
+            if (isGameOver)
             {
                 gameTimer?.Stop();
                 stopwatch.Stop();
@@ -61,36 +100,122 @@ namespace BrickBreaker
             }
 
             //sets the paddle's position to be at the bottom of the game area, and ensures it doesn't go outside the game area
-            currentGame.paddle.Y = GameArea.Height - currentGame.paddle.paddleHeight - 10;
-            currentGame.paddle.holdInArea(GameArea.Width);
+            paddle.Y = GameArea.Height - paddle.paddleHeight - 40;
+            paddle.holdInArea(GameArea.Width);
 
             //starts move ball method 
-            currentGame.ball.moveBall(deltaTime);
+            ball.moveBall(deltaTime);
 
             //handles the result of the ball falling off (:( ), updates lives and sets game over state when lives hit 0
-            if (currentGame.ball.ballFellOff(GameArea.Height))
+            if (ball.ballFellOff(GameArea.Height))
             {
-                currentGame.lives--;
-                if (currentGame.lives == 0)
-                {
-                    currentGame.isGameOver = true;
-                } else
-                {
-                    currentGame.ball.resetBall(currentGame.paddle.X + currentGame.paddle.paddleWidth / 2, currentGame.paddle.Y - 30);
-                }
+                lives--;
+                OnFellOff();
             }
 
-            currentGame.ball.bounceWalls(GameArea.Width, GameArea.Height);
-            currentGame.ball.bouncePaddle(currentGame.paddle);
+            ball.bounceWalls(GameArea.Width);
+            ball.bouncePaddle(paddle);
+
+            //checks if ball is hitting a brick
+            for (int i = 0; i < bricks.Count; i++)
+            {
+                Brick brick = new(bricks[i].X, bricks[i].Y, bricks[i].brickWidth, bricks[i].brickHeight);
+                if (ball.bounceBrick(brick))
+                {
+                    brick.hp--;
+                    if (brick.hp == 0)
+                    {
+                        drawable.RemoveBrick(bricks[i]);
+                        score++;
+                        ScoreLabel.Text = $"Score: { score }";
+                    }
+                }
+            }
 
             GameArea.Invalidate();
         }
 
         public void OnTouch(object sender, TouchEventArgs e)
         {
-            double touchX = e.Touches[0].X;
-            currentGame.paddle.movePaddle(touchX, GameArea.Width);
+            float touchX = e.Touches[0].X;
+            paddle.movePaddle(touchX, (float)GameArea.Width);
         }
 
+        public void OnFellOff()
+        {
+            LivesLabel.Text = $"Lives: {lives}";
+            if (lives <= 0)
+            {
+                isGameOver = true;
+            }
+            else
+            {
+                ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
+            }
+        }
+
+        public async Task LayBricks(double height, double width)
+        {   
+            //builds the bricks for the current level, called at start of game
+            int count = 0;
+            double brickWidth = 50;
+            double brickHeight = 20;
+            double spacing = 5;
+            double top = 50; // Starting Y position for the first row of bricks
+
+            //construction for loop
+            for (int row = 0; row < height; row++)
+            {
+                double y = top + row * (brickHeight + spacing);
+                for (int col = 0; col < width; col++)
+                {
+                    double x = col * (brickWidth + spacing);
+                    await Task.Delay(100); // Simulate some delay
+                    count++;
+                    bricks.Add(new Brick(x, y, brickWidth, brickHeight));
+                    
+                }
+            }
+        }
+
+        public void BuildBricksLv2()
+        {
+            //builds the bricks for the current level, called at start of game and when level is completed
+            bricks.Clear();
+            int rows = 10;
+            int cols = 10;
+            double brickWidth = 50;
+            double brickHeight = 20;
+            double spacing = 5;
+            for (int row = 0; row < rows; row++)
+            {
+                for (int col = 0; col < cols; col++)
+                {
+                    double x = col * (brickWidth + spacing);
+                    double y = row * (brickHeight + spacing);
+                    bricks.Add(new Brick(x, y, brickWidth, brickHeight));
+                }
+            }
+        }
+
+        public void BuildBricksLv3()
+        {
+            //builds the bricks for the current level, called at start of game and when level is completed
+            bricks.Clear();
+            int rows = 10;
+            int cols = 10;
+            double brickWidth = 50;
+            double brickHeight = 20;
+            double spacing = 5;
+            for (int row = 0; row < rows; row++)
+            {
+                for (int col = 0; col < cols; col++)
+                {
+                    double x = col * (brickWidth + spacing);
+                    double y = row * (brickHeight + spacing);
+                    bricks.Add(new Brick(x, y, brickWidth, brickHeight));
+                }
+            }
+        }
     }
 }

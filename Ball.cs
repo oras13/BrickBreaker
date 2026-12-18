@@ -4,7 +4,7 @@ using System.Text;
 
 namespace BrickBreaker
 {
-    class Ball : GameObject
+    public class Ball : GameObject
     {
         //variables for ball: radius and speed in x and y directions
         public double ballRadius { get; set; } = 10;
@@ -26,16 +26,21 @@ namespace BrickBreaker
         }
 
         //checks if the ball has hit the walls of the game area and bounces it back by reversing its speed in the appropriate direction
-        public void bounceWalls(double gameAreaWidth, double gameAreaHeight)
+        public void bounceWalls(double gameAreaWidth)
         {
-            if (X - ballRadius < 0 || X + ballRadius > gameAreaWidth)
+            if (X - ballRadius <= 0)
             {
-                ballSpeedX = -ballSpeedX;
-            }
-            if (Y - ballRadius < 0 || Y + ballRadius > gameAreaHeight)
+                ballSpeedX = Math.Abs(ballSpeedX);
+            } else if(X + ballRadius >= gameAreaWidth)
             {
-                ballSpeedY = -ballSpeedY;
+                ballSpeedX = -Math.Abs(ballSpeedX);
             }
+
+            if (Y - ballRadius <= 0)
+            {
+                ballSpeedY = Math.Abs(ballSpeedY);
+            }
+            
         }
 
         //cgecks if the ball has hit the paddle and bounces it back by reversing its speed in the appropriate direction, also adjusts the angle of the bounce based on where it hit the paddle
@@ -54,6 +59,26 @@ namespace BrickBreaker
                 ballSpeedX = speed * Math.Sin(angle);
                 ballSpeedY = -speed * Math.Cos(angle);
             }
+        }
+
+        public bool bounceBrick(Brick brick)
+        {
+            //checks the position of the ball, if it intersects with the position of a brick, it changes the direction of the ball, main page code handles the actual break
+            if (Y + ballRadius >= brick.Y && Y - ballRadius <= brick.Y + brick.brickHeight &&
+                X + ballRadius >= brick.X && X - ballRadius <= brick.X + brick.brickWidth)
+            {
+                // Reverse the Y speed to bounce the ball
+                ballSpeedY = -ballSpeedY;
+                // Adjust the X speed based on where the ball hit the brick
+                double hitPosition = (X - brick.X) / brick.brickWidth; // 0.0 (left) to 1.0 (right)
+                double angle = (hitPosition - 0.5) * Math.PI / 3; // Convert to angle between -30 and 30 degrees
+                double speed = Math.Sqrt(ballSpeedX * ballSpeedX + ballSpeedY * ballSpeedY);
+                ballSpeedX = speed * Math.Sin(angle);
+                ballSpeedY = -speed * Math.Cos(angle);
+                return true;
+            }
+
+            return false;
         }
 
         //checks if the ball fell off :( if it fell off, return true, else returns false. main page code handles lives

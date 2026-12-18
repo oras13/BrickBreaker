@@ -25,30 +25,47 @@
                    Grid.Column="1"/>
 
             <Label x:Name="LivesLabel"
-               Text="❤❤❤"
+               Text="Lives: 3"
+               TextColor="White"
                FontSize="20"
+               FontAttributes="Bold"
                VerticalTextAlignment="Center"
                Grid.Column="2"/>
 
         </Grid>
 
         <!-- Game area -->
-        <Border Grid.Row="1"
+        <Border 
+            x:Name="GameBorder"
+            Grid.Row="1"
             Stroke="#2E2E5E"
             StrokeThickness="2"
             BackgroundColor="#12122B"
             Padding="0">
 
             <GraphicsView 
-                x:Name="GameArea"                
+                x:Name="GameArea" 
+                x:FieldModifier="public"
                 StartInteraction="OnTouch"
                 StartHoverInteraction="OnTouch"
+                DragInteraction="OnTouch"
                 Grid.Row="1"/>
 
         </Border>
 
         <!-- Start button -->
-        
+        <Button 
+            x:Name="StartButton"
+            Grid.Row="1"
+            Text="Start"
+            BackgroundColor="#512BD4"
+            TextColor="White"
+            FontSize="20"
+            ZIndex="1"
+            FontAttributes="Bold"
+            VerticalOptions="Center"
+            HorizontalOptions="Center"
+            Clicked="OnStartButtonClicked"/>
 
     </Grid>
 

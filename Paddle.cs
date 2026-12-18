@@ -4,7 +4,7 @@ using System.Text;
 
 namespace BrickBreaker
 {
-    class Paddle : GameObject
+    public class Paddle : GameObject
     {
         //variables of paddle object, position and size
         public double paddleWidth { get; set; }
