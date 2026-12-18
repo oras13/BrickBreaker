@@ -67,6 +67,7 @@
             HorizontalOptions="Center"
             Clicked="OnStartButtonClicked"/>
 
+        <!-- Level finished message and next level button -->
         <Border
             x:Name="LevelFinishBorder"
             Grid.Row="1"
@@ -92,6 +93,35 @@
                     FontSize="20"
                     FontAttributes="Bold"
                     Clicked="OnNextLevelButtonClicked"/>
+            </StackLayout>
+        </Border>
+
+        <!-- Game over message and try again button -->
+        <Border
+            x:Name="GameOverBorder"
+            Grid.Row="1"
+            Stroke="#2E2E5E"
+            StrokeThickness="2"
+            Padding="0"
+            IsVisible="False">
+            <StackLayout 
+                VerticalOptions="Center"
+                HorizontalOptions="Center">
+                <Label 
+                    x:Name="GameOverLabel"
+                    Text="Game Over!"
+                    TextColor="White"
+                    FontSize="24"
+                    FontAttributes="Bold"
+                    HorizontalTextAlignment="Center"/>
+                <Button 
+                    x:Name="TryAgainButton"
+                    Text="Try Again?"
+                    BackgroundColor="#512BD4"
+                    TextColor="White"
+                    FontSize="20"
+                    FontAttributes="Bold"
+                    Clicked="OnTryAgainButtonClicked"/>
             </StackLayout>
         </Border>
 

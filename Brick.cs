@@ -11,12 +11,13 @@
         public int points { get; set; } = 10;
 
         //constructor of brick object, takes in position and size parameters
-        public Brick(double x, double y, double width, double height)
+        public Brick(double x, double y, double width, double height, int hp)
         {
             X = x;
             Y = y;
             brickWidth = width;
             brickHeight = height;
+            this.hp = hp;
         }
 
     }

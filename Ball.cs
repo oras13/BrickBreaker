@@ -11,6 +11,8 @@ namespace BrickBreaker
         public double ballSpeedX { get; set; } = 240;
         public double ballSpeedY { get; set; } = -240;
         public bool ballMoving = false;
+        private Random random = new Random();
+        public int direction;
 
         //constructor to initialize the ball's position
         public Ball(double startX, double startY)
@@ -71,9 +73,9 @@ namespace BrickBreaker
 
         public bool bounceBrick(Brick brick)
         {
-            Rect checker = new Rect(brick.X, brick.Y, brick.brickWidth, brick.brickHeight);
             //checks the position of the ball, if it intersects with the position of a brick, it changes the direction of the ball, main page code handles the actual break
-            if (checker.IntersectsWith(new Rect(X - ballRadius, Y - ballRadius, ballRadius * 2, ballRadius * 2)))
+            if (Y + ballRadius >= brick.Y && Y - ballRadius <= brick.Y + brick.brickHeight &&
+                X + ballRadius >= brick.X && X - ballRadius <= brick.X + brick.brickWidth)
             {
                 // Determine the side of collision
                 double overlapLeft = (X + ballRadius) - brick.X;
@@ -94,6 +96,7 @@ namespace BrickBreaker
                     // Bounce vertically
                     ballSpeedY = -ballSpeedY;
                 }
+                brick.hp--; // Decrease the hit points of the brick
                 return true; // Ball hit the brick
             }
 
@@ -112,12 +115,27 @@ namespace BrickBreaker
         }
 
         //resets ball to original position and speed, called when the ball falls below the paddle and at start of game
-        public void resetBall(double startX, double startY)
+        public async Task resetBall(double startX, double startY)
         {
             X = startX;
             Y = startY;
+            ballSpeedY = 0;
+            ballSpeedX = 0;
+            await Task.Delay(500);
             ballSpeedX = 240;
-            ballSpeedY = -240;
+            direction = random.Next(0, 1);
+            switch (direction)
+            {
+                case 0:
+                    ballSpeedY = 240;
+                    break;
+                case 1:
+                    ballSpeedY = -240;
+                    break;
+                default:
+                    ballSpeedY = 240;
+                    break;
+            }
         }
     }
 
