@@ -8,7 +8,6 @@ namespace BrickBreaker
     {
         //utility variables for the game, whether the game is playing, if ball is moving, score and time passed, best score
         private bool gamePlaying = false;
-        private bool ballMoving = false;
         private int score = 0;
         private double timePassed = 0;
         private int bestScore = 0;
@@ -71,8 +70,8 @@ namespace BrickBreaker
             lives = 3;
             score = 0;
             timePassed = 0;
-            await LayBricks(GameArea.Height, GameArea.Width);
-            ballMoving = true;
+            await LayBricksLV1(GameArea.Height, GameArea.Width);
+            ball.ballMoving = true;
             paddle.X = GameArea.Width / 2 - paddle.paddleWidth / 2;
             paddle.Y = GameArea.Height - paddle.paddleHeight - 40;
             ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
@@ -132,6 +131,8 @@ namespace BrickBreaker
                 }
             }
 
+            if 
+
             GameArea.Invalidate();
         }
 
@@ -154,7 +155,7 @@ namespace BrickBreaker
             }
         }
 
-        public async Task LayBricks(double height, double width)
+        public async Task LayBricksLV1(double height, double width)
         {   
             //builds the bricks for the current level, called at start of game
             int count = 0;
@@ -162,6 +163,9 @@ namespace BrickBreaker
             double brickHeight = 20;
             double spacing = 5;
             double top = 50; // Starting Y position for the first row of bricks
+            double bottom = height - (height * 0.8); // Ending Y position for the last row of bricks
+            double left = 25; // Starting X position 
+            double right = width - 25; // Ending X position
 
             //construction for loop
             for (int row = 0; row < height; row++)
@@ -169,8 +173,12 @@ namespace BrickBreaker
                 double y = top + row * (brickHeight + spacing);
                 for (int col = 0; col < width; col++)
                 {
-                    double x = col * (brickWidth + spacing);
-                    await Task.Delay(100); // Simulate some delay
+                    double x = left + col * (brickWidth + spacing);
+                    if (x + brickWidth > right || y + brickHeight > bottom) // Check if the brick exceeds the right and bottom boundaries
+                    {
+                        break; // Exit the inner loop if the brick exceeds the right or bottom boundary
+                    }
+                    await Task.Delay(50); // Simulate some delay
                     count++;
                     bricks.Add(new Brick(x, y, brickWidth, brickHeight));
                     

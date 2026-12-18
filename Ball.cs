@@ -10,6 +10,7 @@ namespace BrickBreaker
         public double ballRadius { get; set; } = 10;
         public double ballSpeedX { get; set; } = 240;
         public double ballSpeedY { get; set; } = -240;
+        public bool ballMoving = false;
 
         //constructor to initialize the ball's position
         public Ball(double startX, double startY)
@@ -21,8 +22,15 @@ namespace BrickBreaker
         //move the ball based on its speed and the elapsed time, higher time, higher distance. called once per tick in the game loop
         public void moveBall(double deltaTime)
         {
-            X += ballSpeedX * deltaTime;
-            Y += ballSpeedY * deltaTime;
+            if (!ballMoving)
+            {
+                return; // Do not move the ball if it's not moving
+            }else
+            {
+                X += ballSpeedX * deltaTime;
+                Y += ballSpeedY * deltaTime;
+            }
+            
         }
 
         //checks if the ball has hit the walls of the game area and bounces it back by reversing its speed in the appropriate direction
@@ -63,19 +71,30 @@ namespace BrickBreaker
 
         public bool bounceBrick(Brick brick)
         {
+            Rect checker = new Rect(brick.X, brick.Y, brick.brickWidth, brick.brickHeight);
             //checks the position of the ball, if it intersects with the position of a brick, it changes the direction of the ball, main page code handles the actual break
-            if (Y + ballRadius >= brick.Y && Y - ballRadius <= brick.Y + brick.brickHeight &&
-                X + ballRadius >= brick.X && X - ballRadius <= brick.X + brick.brickWidth)
+            if (checker.IntersectsWith(new Rect(X - ballRadius, Y - ballRadius, ballRadius * 2, ballRadius * 2)))
             {
-                // Reverse the Y speed to bounce the ball
-                ballSpeedY = -ballSpeedY;
-                // Adjust the X speed based on where the ball hit the brick
-                double hitPosition = (X - brick.X) / brick.brickWidth; // 0.0 (left) to 1.0 (right)
-                double angle = (hitPosition - 0.5) * Math.PI / 3; // Convert to angle between -30 and 30 degrees
-                double speed = Math.Sqrt(ballSpeedX * ballSpeedX + ballSpeedY * ballSpeedY);
-                ballSpeedX = speed * Math.Sin(angle);
-                ballSpeedY = -speed * Math.Cos(angle);
-                return true;
+                // Determine the side of collision
+                double overlapLeft = (X + ballRadius) - brick.X;
+                double overlapRight = (brick.X + brick.brickWidth) - (X - ballRadius);
+                double overlapTop = (Y + ballRadius) - brick.Y;
+                double overlapBottom = (brick.Y + brick.brickHeight) - (Y - ballRadius);
+                bool fromLeft = overlapLeft < overlapRight;
+                bool fromTop = overlapTop < overlapBottom;
+                double minOverlapX = fromLeft ? overlapLeft : overlapRight;
+                double minOverlapY = fromTop ? overlapTop : overlapBottom;
+                if (minOverlapX < minOverlapY)
+                {
+                    // Bounce horizontally
+                    ballSpeedX = -ballSpeedX;
+                }
+                else
+                {
+                    // Bounce vertically
+                    ballSpeedY = -ballSpeedY;
+                }
+                return true; // Ball hit the brick
             }
 
             return false;
