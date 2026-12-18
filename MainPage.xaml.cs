@@ -314,10 +314,11 @@ namespace BrickBreaker
 
         public async void OnTryAgainButtonClicked(object sender, EventArgs e)
         {
+            //makes the game over message invisible, resets the score for the new game
             GameOverBorder.IsVisible = false;
             GameArea.IsVisible = true;
             isGameOver = false;
-
+            score = 0;
             //drawable object to handle the drawing of the game objects, takes in the current game as a parameter
             drawable = new Drawable(this);
 
