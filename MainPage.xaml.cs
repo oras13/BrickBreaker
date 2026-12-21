@@ -18,6 +18,7 @@ namespace BrickBreaker
         public int[] level { get; set; } = { 1, 2, 3 };
         public int currentLevel { get; set; } = 0;
         public bool isGameOver { get; set; } = false;
+        public bool levelWon { get; set; } = false;
 
         //game objects, ball, bricks and paddle, implemented from interface CurrentGame
         public List<Brick> bricks = new List<Brick>();
@@ -46,6 +47,7 @@ namespace BrickBreaker
         {
             GameArea.IsEnabled = false;
             GameOverBorder.IsVisible = false;
+            LevelFinishBorder.IsVisible = false;
             ButtonGrid.IsVisible = true;
             Level1Button.IsEnabled = true;
             Level1Button.IsVisible = true; // Disable the start button after starting the game
@@ -86,6 +88,7 @@ namespace BrickBreaker
             Level3Button.IsVisible = false;
             ButtonGrid.IsVisible = false;
             GameArea.IsEnabled = true;
+            GameArea.IsVisible = true;
             StartGame();
             //call timer method to start the game loop
             Timer();
@@ -162,14 +165,18 @@ namespace BrickBreaker
                         drawable.RemoveBrick(bricks[i]);
                         score++;
                         ScoreLabel.Text = $"Score: { score }";
+                        if (bricks.Count == 0)
+                        {
+                            levelWon = true;
+                        }
                     }
                 }
             }
 
-            if (bricks.Count == 0)
+            if (levelWon == true)
             {
                 await Task.Delay(500); //small delay to not just end the level as soon as you get in the game
-                LevelFinish();
+                LevelFinish(); 
             }
 
             GameArea.Invalidate();
@@ -260,17 +267,18 @@ namespace BrickBreaker
 
         public void OnNextLevelButtonClicked(object sender, EventArgs e)
         {
-            currentLevel++;
-
-            if (currentLevel == 3)
-            {
-                GameFinished();
-            }
+            LevelSelect();
         }
 
         public void GameOver()
         {
             //make game area invisible and game over message visible
+            if (score > bestScore)
+            {
+                bestScore = score;
+            }
+            score = 0;
+            bricks.Clear();
             GameArea.IsVisible = false;
             GameOverBorder.IsEnabled = true;
             GameOverBorder.IsVisible = true;

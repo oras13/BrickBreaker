@@ -114,13 +114,14 @@
                 HorizontalOptions="Center">
                 <Label 
                     x:Name="LevelFinishLabel"
+                    Text="Level Complete!"
                     TextColor="White"
                     FontSize="24"
                     FontAttributes="Bold"
                     HorizontalTextAlignment="Center"/>
                 <Button 
                     x:Name="NextLevelButton"
-                    Text="Next Level"
+                    Text="Level Select"
                     BackgroundColor="#512BD4"
                     TextColor="White"
                     FontSize="20"
