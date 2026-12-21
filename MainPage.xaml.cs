@@ -1,15 +1,14 @@
 ﻿using Microsoft.Maui.Layouts;
 using System.Diagnostics;
 
-
 namespace BrickBreaker
 
 {
     public partial class MainPage : ContentPage
     {
         //utility variables for the game, time passed and best score loaded from file (to be implemented)
-        private int score = 0;
-        private double timePassed = 0;
+        public static int score = 0;
+        public static double timePassed = 0;
         private int bestScore = 0;
         private Drawable drawable;
         private Random random = new Random(4);
@@ -38,6 +37,8 @@ namespace BrickBreaker
             //declare timer
             gameTimer = Dispatcher.CreateTimer();
         }
+
+        
 
         public async void OnStartButtonClicked(object sender, EventArgs e)
         {
@@ -72,28 +73,14 @@ namespace BrickBreaker
             lives = 3;
             score = 0;
             timePassed = 0;
-            switch(currentLevel)
-            {
-                case 0:
-                    LayBricksLV1(GameArea.Height, GameArea.Width);
-                    break;
-                case 1:
-                    BuildBricksLv2(GameArea.Height, GameArea.Width);
-                    break;
-                case 2:
-                    BuildBricksLv3(GameArea.Height, GameArea.Width);
-                    break;
-                default:
-                    LayBricksLV1(GameArea.Height, GameArea.Width);
-                    break;
-            }
+            LayBricksLV1(GameArea.Height, GameArea.Width);
             ball.ballMoving = true;
             paddle.X = GameArea.Width / 2 - paddle.paddleWidth / 2;
             paddle.Y = GameArea.Height - paddle.paddleHeight - 40;
             await ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
         }
 
-        //initialize timer method 
+        //on tick game updater
         private async void OnGameTick(object sender, EventArgs e)
         {
             double deltaTime = stopwatch.Elapsed.TotalSeconds;
@@ -103,10 +90,10 @@ namespace BrickBreaker
 
             if (GameArea.Width <= 0 || GameArea.Height <= 0)
             {
-                return; // Skip update if game area dimensions are not valid
+                return; //skip update if game area dimensions are not valid
             }
 
-            // Update the game state, stop timer and stopwatch 
+            //update the game state, stop timer and stopwatch 
             if (isGameOver)
             {
                 gameTimer?.Stop();
@@ -138,6 +125,7 @@ namespace BrickBreaker
                 {
                     if (bricks[i].hp == 0)
                     {
+                        bricks[i].hp--; // Decrease the hit points of the brick
                         drawable.RemoveBrick(bricks[i]);
                         score++;
                         ScoreLabel.Text = $"Score: { score }";
@@ -147,7 +135,7 @@ namespace BrickBreaker
 
             if (bricks.Count == 0)
             {
-                await Task.Delay(500); // small delay to not just end the level as soon as you get in the game
+                await Task.Delay(500); //small delay to not just end the level as soon as you get in the game
                 LevelFinish();
             }
 
@@ -204,36 +192,6 @@ namespace BrickBreaker
             }
         }
 
-        public void BuildBricksLv2(double height, double width)
-        {
-            //builds the bricks for the current level, called at start of game
-            int count = 0;
-            double brickWidth = 50;
-            double brickHeight = 20;
-            double spacing = 5;
-            double top = 50; // Starting Y position for the first row of bricks
-            double bottom = height - (height * 0.6); // Ending Y position for the last row of bricks
-            double left = 25; // Starting X position 
-            double right = width - 25; // Ending X position
-
-            //construction for loop
-            for (int row = 0; row < height; row++)
-            {
-                double y = top + row * (brickHeight + spacing);
-                for (int col = 0; col < width; col++)
-                {
-                    double x = left + col * (brickWidth + spacing);
-                    if (x + brickWidth > right || y + brickHeight > bottom) // Check if the brick exceeds the right and bottom boundaries
-                    {
-                        break; // Exit the inner loop if the brick exceeds the right or bottom boundary
-                    }
-                    count++;
-                    bricks.Add(new Brick(x, y, brickWidth, brickHeight, random.Next(1, 4)));
-
-                }
-            }
-        }
-
         public void BuildBricksLv3(double height, double width)
         {
             //builds the bricks for the current level, called at start of game
@@ -276,30 +234,18 @@ namespace BrickBreaker
             gameTimer?.Stop();
             stopwatch?.Stop();
 
-            //if the playes has finished all levels , display a message and disable the next level button, else display the next level button
-            if (currentLevel > 3)
-            {
-                LevelFinishLabel.Text = "Congratulations! You've completed all levels!";
-                NextLevelButton.IsVisible = false;
-            }
-            else
-            {
-                LevelFinishLabel.Text = $"Level {currentLevel} Complete!";
-                NextLevelButton.IsVisible = true;
-            }
+            // REPLACE WITH LEVEL 2
+            
+
+            //make this page invisible
+            Level1Page.IsVisible = false;
         }
 
         public void OnNextLevelButtonClicked(object sender, EventArgs e)
         {
             LevelFinishBorder.IsVisible = false;
-            GameArea.IsVisible = true;
+            Window secondWindow = new Window(new Level2());
             isGameOver = false;
-            gameTimer.Start();
-            stopwatch.Start();
-            if (currentLevel <= 3)
-            {
-                currentLevel++;
-            }
         }
 
         public void GameOver()

@@ -10,6 +10,13 @@
             currentGame = game;
         }
 
+        public Drawable(Level2 level2)
+        {
+            Level2 = level2;
+        }
+
+        public Level2 Level2 { get; }
+
         public void Draw(ICanvas canvas, RectF dirtyRect)
         {
             //background color of the game area

@@ -2,7 +2,131 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="BrickBreaker.Level2"
+             x:Name="Level2Page"
+             x:FieldModifier="public"
              Title="">
-    
-    
+
+    <Grid x:Name="GameGrid" RowDefinitions="Auto,*" Padding="8">
+
+        <!-- Score bar -->
+        <Grid Grid.Row="0" ColumnDefinitions="* ,* ,Auto" Padding="8,4">
+            <Label x:Name="ScoreLabel"
+                   Text="SCORE: 0"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   VerticalTextAlignment="Center"
+                   Grid.Column="0"/>
+
+            <Label x:Name="TimeLabel"
+                   Text="TIME: 0"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   VerticalTextAlignment="Center"
+                   Grid.Column="1"/>
+
+            <Label x:Name="LivesLabel"
+                   Text="Lives: 3"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   VerticalTextAlignment="Center"
+                   Grid.Column="2"/>
+
+        </Grid>
+
+        <!-- Game area -->
+        <Border 
+            x:Name="GameBorder"
+            Grid.Row="1"
+            Stroke="#2E2E5E"
+            StrokeThickness="2"
+            BackgroundColor="#12122B"
+            Padding="0">
+
+            <GraphicsView 
+                x:Name="Level2Area" 
+                x:FieldModifier="public"
+                StartInteraction="OnTouch"
+                StartHoverInteraction="OnTouch"
+                DragInteraction="OnTouch"
+                Grid.Row="1"/>
+
+        </Border>
+
+        <!-- Start button -->
+        <Button 
+            x:Name="StartButton"
+            Grid.Row="1"
+            Text="Start"
+            BackgroundColor="#512BD4"
+            TextColor="White"
+            FontSize="20"
+            ZIndex="1"
+            FontAttributes="Bold"
+            VerticalOptions="Center"
+            HorizontalOptions="Center"
+            Clicked="OnStartButtonClicked"/>
+
+        <!-- Level finished message and next level button -->
+        <Border
+            x:Name="LevelFinishBorder"
+            Grid.Row="1"
+            Stroke="#2E2E5E"
+            StrokeThickness="2"
+            BackgroundColor="#12122B"
+            Padding="0"
+            IsVisible="False">
+                <StackLayout 
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center">
+                    <Label 
+                        x:Name="LevelFinishLabel"
+                        TextColor="White"
+                        FontSize="24"
+                        FontAttributes="Bold"
+                        HorizontalTextAlignment="Center"/>
+                    <Button 
+                        x:Name="NextLevelButton"
+                        Text="Next Level"
+                        BackgroundColor="#512BD4"
+                        TextColor="White"
+                        FontSize="20"
+                        FontAttributes="Bold"
+                        Clicked="OnNextLevelButtonClicked"/>
+            </StackLayout>
+        </Border>
+
+        <!-- Game over message and try again button -->
+        <Border
+        x:Name="GameOverBorder"
+        Grid.Row="1"
+        Stroke="#2E2E5E"
+        StrokeThickness="2"
+        Padding="0"
+        IsVisible="False">
+            <StackLayout 
+            VerticalOptions="Center"
+            HorizontalOptions="Center">
+                <Label 
+                x:Name="GameOverLabel"
+                Text="Game Over!"
+                TextColor="White"
+                FontSize="24"
+                FontAttributes="Bold"
+                HorizontalTextAlignment="Center"/>
+                <Button 
+                x:Name="TryAgainButton"
+                Text="Try Again?"
+                BackgroundColor="#512BD4"
+                TextColor="White"
+                FontSize="20"
+                FontAttributes="Bold"
+                Clicked="OnTryAgainButtonClicked"/>
+            </StackLayout>
+        </Border>
+
+    </Grid>
+
 </ContentPage>
