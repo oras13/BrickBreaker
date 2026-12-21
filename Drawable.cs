@@ -43,7 +43,10 @@
 
             //BALL
             canvas.FillColor = Colors.Coral;
-            canvas.FillCircle((float)currentGame.ball.X, (float)currentGame.ball.Y, (float)currentGame.ball.ballRadius);
+            foreach(var ball in currentGame.balls)
+            {
+                canvas.FillCircle((float)ball.X, (float)ball.Y, (float)ball.ballRadius);
+            }
 
             //paddle
             canvas.FillColor = Colors.Purple;

@@ -115,13 +115,14 @@
                 Padding="10">
                 <Label 
                     x:Name="LevelFinishLabel"
+                    Text="Level Complete!"
                     TextColor="White"
                     FontSize="24"
                     FontAttributes="Bold"
                     HorizontalTextAlignment="Center"/>
                 <Button 
                     x:Name="NextLevelButton"
-                    Text="Next Level"
+                    Text="Level Select"
                     BackgroundColor="#512BD4"
                     TextColor="White"
                     FontSize="20"
@@ -136,7 +137,7 @@
             Grid.Row="1"
             Stroke="#2E2E5E"
             StrokeThickness="2"
-            IsVisible="False">
+            IsEnabled="False">
             <StackLayout 
                 VerticalOptions="Center"
                 HorizontalOptions="Center"
@@ -147,7 +148,8 @@
                     TextColor="White"
                     FontSize="24"
                     FontAttributes="Bold"
-                    HorizontalTextAlignment="Center"/>
+                    HorizontalTextAlignment="Center"
+                    IsEnabled="True"/>
                 <Button 
                     x:Name="TryAgainButton"
                     Text="Try Again?"
@@ -190,12 +192,14 @@
                     Keyboard="Default"
                     VerticalOptions="Center"/>
                 <Label
+                    x:Name="FinishScore"
                     Text="Score: "
                     TextColor="White"
                     FontSize="24"
                     FontAttributes="Bold"
                     HorizontalTextAlignment="Center"/>
                 <Label
+                    x:Name="FinishBestScore"
                     Text="Best score: "
                     TextColor="White"
                     FontSize="24"

@@ -18,14 +18,24 @@ namespace BrickBreaker
         private Random random = new Random(4);
 
         public int lives { get; set; } = 3;
+<<<<<<< HEAD
+=======
+        public bool[] levelCleared { get; set; } = { false, false, false };
+>>>>>>> test
         public int currentLevel { get; set; } = 0;
         public bool isGameOver { get; set; } = false;
+        public bool levelWon { get; set; } = false;
 
         //game objects, ball, bricks and paddle, implemented from interface CurrentGame
         public List<Brick> bricks = new List<Brick>();
         public Paddle paddle = new Paddle(0, 0);
+<<<<<<< HEAD
         public Ball ball = new Ball(200, 400);
         public Record record = new Record(0, "");
+=======
+        public List<Ball> balls = new List<Ball>();
+        public int ballCount = 1;
+>>>>>>> test
 
         //timer utility, stopwatch to measure elapsed time
         public readonly IDispatcherTimer gameTimer;
@@ -56,8 +66,8 @@ namespace BrickBreaker
         public void LevelSelect()
         {
             GameArea.IsEnabled = false;
-            GameOverBorder.IsEnabled = false;
             GameOverBorder.IsVisible = false;
+            LevelFinishBorder.IsVisible = false;
             ButtonGrid.IsVisible = true;
             Level1Button.IsEnabled = true;
             Level1Button.IsVisible = true; // Disable the start button after starting the game
@@ -98,6 +108,7 @@ namespace BrickBreaker
             Level3Button.IsVisible = false;
             ButtonGrid.IsVisible = false;
             GameArea.IsEnabled = true;
+            GameArea.IsVisible = true;
             StartGame();
             //call timer method to start the game loop
             Timer();
@@ -120,10 +131,14 @@ namespace BrickBreaker
             score = 0;
             timePassed = 0;
             LayBricks(GameArea.Height, GameArea.Width, currentLevel);
-            ball.ballMoving = true;
+            balls.Add(new Ball(200, 400, true));
             paddle.X = GameArea.Width / 2 - paddle.paddleWidth / 2;
             paddle.Y = GameArea.Height - paddle.paddleHeight - 40;
-            await ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
+            
+            for (int i = 0; i < balls.Count;  ++i)
+            {
+                await balls[i].resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
+            }
         }
 
         //on tick game updater
@@ -143,7 +158,6 @@ namespace BrickBreaker
             if (isGameOver)
             {
                 gameTimer?.Stop();
-                stopwatch?.Stop();
                 return;
             }
 
@@ -151,38 +165,63 @@ namespace BrickBreaker
             paddle.Y = GameArea.Height - paddle.paddleHeight - 40;
             paddle.holdInArea(GameArea.Width);
 
-            //starts move ball method 
-            ball.moveBall(deltaTime);
-
-            //handles the result of the ball falling off (:( ), updates lives and sets game over state when lives hit 0
-            if (ball.ballFellOff(GameArea.Height))
+            //starts move balls method 
+            for (int i = 0; i < balls.Count; i++)
             {
-                lives--;
-                OnFellOff();
-            }
-
-            ball.bounceWalls(GameArea.Width);
-            ball.bouncePaddle(paddle);
+                balls[i].moveBall(deltaTime);
+                //handles the result of the ball falling off (:( ), updates lives and sets game over state when lives hit 0
+                if (balls[i].ballFellOff(GameArea.Height))
+                {
+                    ballCount--;
+                    OnFellOff();
+                }
+                balls[i].bounceWalls(GameArea.Width);
+                balls[i].bouncePaddle(paddle);
+            }            
 
             //checks if ball is hitting a brick
-            for (int i = 0; i < bricks.Count; i++)
+            List<Ball> ballsToAdd = new List<Ball>();
+            for (int i = bricks.Count - 1; i >= 0; i--)
             {
-                if (ball.bounceBrick(bricks[i]))
+                for (int j = 0; j < balls.Count; j++) 
                 {
-                    if (bricks[i].hp == 0)
+                    if (balls[j].bounceBrick(bricks[i]))
                     {
-                        bricks[i].hp--; // Decrease the hit points of the brick
-                        drawable.RemoveBrick(bricks[i]);
-                        score++;
-                        ScoreLabel.Text = $"Score: { score }";
+                        if (bricks[i].hp == 0)
+                        {
+                            bricks[i].hp--; // Decrease the hit points of the brick
+                            drawable.RemoveBrick(bricks[i]);
+                            bricks.RemoveAt(i);
+                            score++;
+                            ScoreLabel.Text = $"Score: {score}";
+                            if (bricks[i].hasBuff == true)
+                            {
+                                string buff = bricks[i].setBuff();
+                                if (buff == "extraLife")
+                                {
+                                    lives++;
+                                }
+                                else if (buff == "extraBall")
+                                {
+                                    ballCount++;
+                                    ballsToAdd.Add(new Ball(paddle.X + paddle.paddleWidth / 2, 400, true));
+                                }
+                            }
+                            if (bricks.Count == 0)
+                            {
+                                levelWon = true;
+                            }
+                        }
                     }
                 }
-            }
 
-            if (bricks.Count == 0)
+            }
+            balls.AddRange(ballsToAdd);
+
+            if (levelWon == true)
             {
                 await Task.Delay(500); //small delay to not just end the level as soon as you get in the game
-                LevelFinish();
+                LevelFinish(); 
             }
 
             GameArea.Invalidate();
@@ -196,6 +235,14 @@ namespace BrickBreaker
 
         public async void OnFellOff()
         {
+            if (balls.Count > 1)
+            {
+                balls.Remove(balls[0]);
+            }
+            if (balls.Count == 0)
+            {
+                lives--;
+            }
             LivesLabel.Text = $"Lives: {lives}";
             if (lives <= 0)
             {
@@ -204,7 +251,10 @@ namespace BrickBreaker
             }
             else
             {
-                await ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
+                foreach (var ball in balls)
+                {
+                    await ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
+                }
             }
         }
 
@@ -267,10 +317,20 @@ namespace BrickBreaker
             gameTimer?.Stop();
             stopwatch?.Stop();
 
-            //level select made visible again
-            LevelSelect();
-        }
+            switch (currentLevel)
+            {
+                case 1:
+                    levelCleared[0] = true;
+                    break;
+                case 2:
+                    levelCleared[1] = true;
+                    break;
+                case 3:
+                    levelCleared[2] = true; 
+                    break;
+            }
 
+<<<<<<< HEAD
         public void OnNextLevelButtonClicked(object sender, EventArgs e)
         {
             if (score > bestScore)
@@ -278,6 +338,9 @@ namespace BrickBreaker
                 Preferences.Default.Set("BestScore", score);
             }
             if (record.levelComplete[0] = true && record.levelComplete[1] == true && record.levelComplete[2] == true)
+=======
+            if (levelCleared[0] == true && levelCleared[1] == true && levelCleared[2] == true)
+>>>>>>> test
             {
                 GameFinished();
             }else
@@ -286,15 +349,33 @@ namespace BrickBreaker
             }
         }
 
+        public void OnNextLevelButtonClicked(object sender, EventArgs e)
+        {
+            LevelSelect();
+        }
+
         public void GameOver()
         {
             //make game area invisible and game over message visible
+            if (score > bestScore)
+            {
+                bestScore = score;
+            }
+            score = 0;
+            balls.Clear();
+            bricks.Clear();
             GameArea.IsVisible = false;
+            GameOverBorder.IsEnabled = true;
             GameOverBorder.IsVisible = true;
+            TryAgainButton.IsEnabled = true;
+            LevelSelectButton.IsEnabled = true;
             isGameOver = true;
+<<<<<<< HEAD
             players++;
             Preferences.Default.Set("Players", players);
             gameTimer?.Stop();
+=======
+>>>>>>> test
             stopwatch.Stop();
         }
 
@@ -323,7 +404,11 @@ namespace BrickBreaker
 
         private void GameFinished()
         {
-            
+            if (score > bestScore)
+            {
+                bestScore = score;
+            }
+            GameFinishedBorder.IsVisible = true;
         }
 
         private void SaveButtonClicked(object sender, EventArgs e)
