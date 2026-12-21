@@ -9,6 +9,9 @@
         //game info, default hit points and score awarded 
         public int hp { get; set; } = 1;
         public int points { get; set; } = 10;
+        public bool hasBuff { get; set; } = false;
+        public string[] buffs { get; set; } = { "extraBall", "extraLife" };
+        Random random = new Random();
 
         //constructor of brick object, takes in position and size parameters
         public Brick(double x, double y, double width, double height, int hp)
@@ -18,7 +21,19 @@
             brickWidth = width;
             brickHeight = height;
             this.hp = hp;
+            if (random.Next(1, 3) == 1)
+            {
+                hasBuff = true;
+            }
         }
 
+        public String setBuff()
+        {
+            if (hasBuff)
+            {
+                return buffs[random.Next(buffs.Length)];
+            }
+            return "";
+        }
     }
 }

@@ -15,10 +15,11 @@ namespace BrickBreaker
         public int direction;
 
         //constructor to initialize the ball's position
-        public Ball(double startX, double startY)
+        public Ball(double startX, double startY, bool ballMoving)
         {
             X = startX;
             Y = startY;
+            this.ballMoving = ballMoving;
         }
 
         //move the ball based on its speed and the elapsed time, higher time, higher distance. called once per tick in the game loop

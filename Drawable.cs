@@ -10,13 +10,6 @@
             currentGame = game;
         }
 
-        public Drawable(Level2 level2)
-        {
-            Level2 = level2;
-        }
-
-        public Level2 Level2 { get; }
-
         public void Draw(ICanvas canvas, RectF dirtyRect)
         {
             //background color of the game area
@@ -50,7 +43,10 @@
 
             //BALL
             canvas.FillColor = Colors.Coral;
-            canvas.FillCircle((float)currentGame.ball.X, (float)currentGame.ball.Y, (float)currentGame.ball.ballRadius);
+            foreach(var ball in currentGame.balls)
+            {
+                canvas.FillCircle((float)ball.X, (float)ball.Y, (float)ball.ballRadius);
+            }
 
             //paddle
             canvas.FillColor = Colors.Purple;
