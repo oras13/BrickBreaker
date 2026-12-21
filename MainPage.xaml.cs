@@ -1,6 +1,8 @@
 ﻿using Microsoft.Maui.Layouts;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace BrickBreaker
 
@@ -9,13 +11,13 @@ namespace BrickBreaker
     {
         //utility variables for the game, time passed and best score loaded from file (to be implemented)
         public static int score = 0;
+        public int players;
         public static double timePassed = 0;
         private int bestScore = 0;
         private Drawable drawable;
         private Random random = new Random(4);
 
         public int lives { get; set; } = 3;
-        public int[] level { get; set; } = { 1, 2, 3 };
         public int currentLevel { get; set; } = 0;
         public bool isGameOver { get; set; } = false;
 
@@ -23,7 +25,7 @@ namespace BrickBreaker
         public List<Brick> bricks = new List<Brick>();
         public Paddle paddle = new Paddle(0, 0);
         public Ball ball = new Ball(200, 400);
-        
+        public Record record = new Record(0, "");
 
         //timer utility, stopwatch to measure elapsed time
         public readonly IDispatcherTimer gameTimer;
@@ -38,8 +40,17 @@ namespace BrickBreaker
             //declare timer
             gameTimer = Dispatcher.CreateTimer();
 
+            //load preferences
+            LoadPreferences();
+            
             //level select 
             LevelSelect();
+        }
+
+        public void LoadPreferences()
+        {
+            bestScore = Preferences.Default.Get("BestScore", 0);
+            players = Preferences.Default.Get("Players", 0);
         }
 
         public void LevelSelect()
@@ -249,7 +260,7 @@ namespace BrickBreaker
             //makes the game area invisible, ups the level count, turns on the end game message
             GameArea.IsVisible = false;
             LevelFinishBorder.IsVisible = true;
-            currentLevel++;
+            record.levelComplete[currentLevel] = true;
 
             //stops the game and timer
             isGameOver = true;
@@ -262,11 +273,16 @@ namespace BrickBreaker
 
         public void OnNextLevelButtonClicked(object sender, EventArgs e)
         {
-            currentLevel++;
-
-            if (currentLevel == 3)
+            if (score > bestScore)
+            {
+                Preferences.Default.Set("BestScore", score);
+            }
+            if (record.levelComplete[0] = true && record.levelComplete[1] == true && record.levelComplete[2] == true)
             {
                 GameFinished();
+            }else
+            {
+                LevelSelect();
             }
         }
 
@@ -276,6 +292,8 @@ namespace BrickBreaker
             GameArea.IsVisible = false;
             GameOverBorder.IsVisible = true;
             isGameOver = true;
+            players++;
+            Preferences.Default.Set("Players", players);
             gameTimer?.Stop();
             stopwatch.Stop();
         }
@@ -306,6 +324,19 @@ namespace BrickBreaker
         private void GameFinished()
         {
             
+        }
+
+        private void SaveButtonClicked(object sender, EventArgs e)
+        {
+            record.timeInSeconds = timePassed;
+            record.name = NameField.Text;
+            record.bestScore = score;
+            record.id = players;
+
+            string json = JsonSerializer.Serialize(record);
+            string fileName = "Records.json";
+            File.WriteAllText(fileName, json);
+
         }
     }
 }

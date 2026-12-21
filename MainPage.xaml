@@ -111,7 +111,8 @@
             IsVisible="False">
             <StackLayout 
                 VerticalOptions="Center"
-                HorizontalOptions="Center">
+                HorizontalOptions="Center"
+                Padding="10">
                 <Label 
                     x:Name="LevelFinishLabel"
                     TextColor="White"
@@ -138,7 +139,8 @@
             IsVisible="False">
             <StackLayout 
                 VerticalOptions="Center"
-                HorizontalOptions="Center">
+                HorizontalOptions="Center"
+                Padding="10">
                 <Label 
                     x:Name="GameOverLabel"
                     Text="Game Over!"
@@ -174,13 +176,19 @@
             IsVisible="False">
             <StackLayout
                 VerticalOptions="Center"
-                HorizontalOptions="Center">
+                HorizontalOptions="Center"
+                Padding="10">
                 <Label
                     Text="Game Finished, well done!"
                     TextColor="White"
                     FontSize="24"
                     FontAttributes="Bold"
                     HorizontalTextAlignment="Center"/>
+                <Entry
+                    x:Name="NameField"
+                    Placeholder="Enter your name: "
+                    Keyboard="Default"
+                    VerticalOptions="Center"/>
                 <Label
                     Text="Score: "
                     TextColor="White"
@@ -193,6 +201,13 @@
                     FontSize="24"
                     FontAttributes="Bold"
                     HorizontalTextAlignment="Center"/>
+                <Button
+                    Text="Save Record"
+                    BackgroundColor="#512BD4"
+                    TextColor="White"
+                    FontSize="20"
+                    FontAttributes="Bold"
+                    Clicked="SaveButtonClicked"/>
                 <Button
                     Text="Level Select"
                     BackgroundColor="#512BD4"
