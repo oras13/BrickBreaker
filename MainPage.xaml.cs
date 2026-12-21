@@ -201,7 +201,7 @@ namespace BrickBreaker
         {   
             //builds the bricks for the current level, called at start of game
             int count = 0;
-            double brickWidth = 50;
+            double brickWidth = 150;
             double brickHeight = 20;
             double spacing = 5;
             double top = 50; // Starting Y position for the first row of bricks
