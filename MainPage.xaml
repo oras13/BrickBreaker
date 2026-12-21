@@ -9,7 +9,7 @@
     <Grid x:Name="GameGrid" RowDefinitions="Auto,*" Padding="8">
 
         <!-- Score bar -->
-        <Grid Grid.Row="0" ColumnDefinitions="* ,* ,Auto" Padding="8,4">
+        <Grid Grid.Row="0" ColumnDefinitions="* , *, Auto" Padding="8,4">
             <Label x:Name="ScoreLabel"
                Text="SCORE: 0"
                TextColor="White"
@@ -55,19 +55,50 @@
 
         </Border>
 
-        <!-- Start button -->
-        <Button 
-            x:Name="StartButton"
+        <!-- Level Select -->
+        <Grid
+            x:Name="ButtonGrid"
+            ColumnDefinitions="*, Auto, *, Auto"
             Grid.Row="1"
-            Text="Start"
-            BackgroundColor="#512BD4"
-            TextColor="White"
-            FontSize="20"
-            ZIndex="1"
-            FontAttributes="Bold"
-            VerticalOptions="Center"
-            HorizontalOptions="Center"
-            Clicked="OnStartButtonClicked"/>
+            Padding="20"
+            >
+            <Button 
+                x:Name="Level1Button"
+                Grid.Column="0"
+                Text="Level 1"
+                BackgroundColor="#512BD4"
+                TextColor="White"
+                FontSize="20"
+                ZIndex="1"
+                FontAttributes="Bold"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                Clicked="OnStartButtonClicked"/>
+            <Button 
+                x:Name="Level2Button"
+                Grid.Column="1"
+                Text="Level 2"
+                BackgroundColor="#512BD4"
+                TextColor="White"
+                FontSize="20"
+                ZIndex="1"
+                FontAttributes="Bold"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                Clicked="OnStartButtonClicked"/>
+            <Button 
+                x:Name="Level3Button"
+                Grid.Column="2"
+                Text="Level 3"
+                BackgroundColor="#512BD4"
+                TextColor="White"
+                FontSize="20"
+                ZIndex="1"
+                FontAttributes="Bold"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                Clicked="OnStartButtonClicked"/>
+        </Grid>
 
         <!-- Level finished message and next level button -->
         <Border
@@ -104,7 +135,6 @@
             Grid.Row="1"
             Stroke="#2E2E5E"
             StrokeThickness="2"
-            Padding="0"
             IsVisible="False">
             <StackLayout 
                 VerticalOptions="Center"
@@ -124,9 +154,54 @@
                     FontSize="20"
                     FontAttributes="Bold"
                     Clicked="OnTryAgainButtonClicked"/>
+                <Button
+                    x:Name="LevelSelectButton"
+                    Text="Level Select"
+                    BackgroundColor="#512BD4"
+                    TextColor="White"
+                    FontSize="20"
+                    FontAttributes="Bold"
+                    Clicked="LevelSelectButtonClicked"/>
             </StackLayout>
         </Border>
 
+        <!-- Game finished, score and best score display -->
+        <Border
+            x:Name="GameFinishedBorder"
+            Grid.Row="1"
+            Stroke="#2E2E5E"
+            StrokeThickness="2"
+            IsVisible="False">
+            <StackLayout
+                VerticalOptions="Center"
+                HorizontalOptions="Center">
+                <Label
+                    Text="Game Finished, well done!"
+                    TextColor="White"
+                    FontSize="24"
+                    FontAttributes="Bold"
+                    HorizontalTextAlignment="Center"/>
+                <Label
+                    Text="Score: "
+                    TextColor="White"
+                    FontSize="24"
+                    FontAttributes="Bold"
+                    HorizontalTextAlignment="Center"/>
+                <Label
+                    Text="Best score: "
+                    TextColor="White"
+                    FontSize="24"
+                    FontAttributes="Bold"
+                    HorizontalTextAlignment="Center"/>
+                <Button
+                    Text="Level Select"
+                    BackgroundColor="#512BD4"
+                    TextColor="White"
+                    FontSize="20"
+                    FontAttributes="Bold"
+                    Clicked="LevelSelectButtonClicked"/>
+            </StackLayout>
+        </Border>
     </Grid>
 
 </ContentPage>

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Maui.Layouts;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace BrickBreaker
 
@@ -36,12 +37,41 @@ namespace BrickBreaker
 
             //declare timer
             gameTimer = Dispatcher.CreateTimer();
+
+            //level select 
+            LevelSelect();
         }
 
-        
+        public void LevelSelect()
+        {
+            GameArea.IsEnabled = false;
+            GameOverBorder.IsEnabled = false;
+            GameOverBorder.IsVisible = false;
+            ButtonGrid.IsVisible = true;
+            Level1Button.IsEnabled = true;
+            Level1Button.IsVisible = true; // Disable the start button after starting the game
+            Level2Button.IsEnabled = true;
+            Level2Button.IsVisible = true;
+            Level3Button.IsEnabled = true;
+            Level3Button.IsVisible = true;
+
+        }
 
         public async void OnStartButtonClicked(object sender, EventArgs e)
         {
+
+            Button btn = (Button)sender;
+
+            if (btn.Text == "Level 1")
+            {
+                currentLevel = 1;
+            }else if (btn.Text == "Level 2")
+            {
+                currentLevel = 2;
+            }else if (btn.Text == "Level 3")
+            {
+                currentLevel = 3;
+            }
             //drawable object to handle the drawing of the game objects, takes in the current game as a parameter
             drawable = new Drawable(this);
 
@@ -49,12 +79,17 @@ namespace BrickBreaker
             GameArea.Drawable = drawable;
 
             //starts the game, disables the start button and makes it invisible
+            Level1Button.IsEnabled = false; 
+            Level1Button.IsVisible = false; // Disable the start button after starting the game
+            Level2Button.IsEnabled = false;
+            Level2Button.IsVisible = false;
+            Level3Button.IsEnabled = false;
+            Level3Button.IsVisible = false;
+            ButtonGrid.IsVisible = false;
+            GameArea.IsEnabled = true;
             StartGame();
-            Timer();
-            StartButton.IsEnabled = false; 
-            StartButton.IsVisible = false; // Disable the start button after starting the game
-
             //call timer method to start the game loop
+            Timer();
         }
 
         public void Timer()
@@ -73,7 +108,7 @@ namespace BrickBreaker
             lives = 3;
             score = 0;
             timePassed = 0;
-            LayBricksLV1(GameArea.Height, GameArea.Width);
+            LayBricks(GameArea.Height, GameArea.Width, currentLevel);
             ball.ballMoving = true;
             paddle.X = GameArea.Width / 2 - paddle.paddleWidth / 2;
             paddle.Y = GameArea.Height - paddle.paddleHeight - 40;
@@ -162,7 +197,7 @@ namespace BrickBreaker
             }
         }
 
-        public void LayBricksLV1(double height, double width)
+        public void LayBricks(double height, double width, int level)
         {   
             //builds the bricks for the current level, called at start of game
             int count = 0;
@@ -170,7 +205,24 @@ namespace BrickBreaker
             double brickHeight = 20;
             double spacing = 5;
             double top = 50; // Starting Y position for the first row of bricks
-            double bottom = height - (height * 0.8); // Ending Y position for the last row of bricks
+            double bottom = 0; // Ending Y position for the last row of bricks
+
+            switch (level)
+            {
+                case 1:
+                    bottom = height -(height * 0.8);
+                    break;
+                case 2:
+                    bottom = height - (height * 0.6);
+                    break;
+                case 3:
+                    bottom = height - (height * 0.4);
+                    break;
+                default:
+                    bottom = 0;
+                    break;
+            }
+
             double left = 25; // Starting X position 
             double right = width - 25; // Ending X position
 
@@ -192,36 +244,6 @@ namespace BrickBreaker
             }
         }
 
-        public void BuildBricksLv3(double height, double width)
-        {
-            //builds the bricks for the current level, called at start of game
-            int count = 0;
-            double brickWidth = 50;
-            double brickHeight = 20;
-            double spacing = 5;
-            double top = 50; // Starting Y position for the first row of bricks
-            double bottom = height - (height * 0.4); // Ending Y position for the last row of bricks
-            double left = 25; // Starting X position 
-            double right = width - 25; // Ending X position
-
-            //construction for loop
-            for (int row = 0; row < height; row++)
-            {
-                double y = top + row * (brickHeight + spacing);
-                for (int col = 0; col < width; col++)
-                {
-                    double x = left + col * (brickWidth + spacing);
-                    if (x + brickWidth > right || y + brickHeight > bottom) // Check if the brick exceeds the right and bottom boundaries
-                    {
-                        break; // Exit the inner loop if the brick exceeds the right or bottom boundary
-                    }
-                    count++;
-                    bricks.Add(new Brick(x, y, brickWidth, brickHeight, random.Next(1, 4)));
-
-                }
-            }
-        }
-
         public void LevelFinish()
         {
             //makes the game area invisible, ups the level count, turns on the end game message
@@ -234,18 +256,18 @@ namespace BrickBreaker
             gameTimer?.Stop();
             stopwatch?.Stop();
 
-            // REPLACE WITH LEVEL 2
-            
-
-            //make this page invisible
-            Level1Page.IsVisible = false;
+            //level select made visible again
+            LevelSelect();
         }
 
         public void OnNextLevelButtonClicked(object sender, EventArgs e)
         {
-            LevelFinishBorder.IsVisible = false;
-            Window secondWindow = new Window(new Level2());
-            isGameOver = false;
+            currentLevel++;
+
+            if (currentLevel == 3)
+            {
+                GameFinished();
+            }
         }
 
         public void GameOver()
@@ -274,6 +296,16 @@ namespace BrickBreaker
             //start game and timer again
             StartGame();
             Timer();
+        }
+
+        private void LevelSelectButtonClicked(object sender, EventArgs e)
+        {
+            LevelSelect();
+        }
+
+        private void GameFinished()
+        {
+            
         }
     }
 }
