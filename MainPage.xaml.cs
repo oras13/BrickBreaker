@@ -45,7 +45,6 @@ namespace BrickBreaker
         public void LevelSelect()
         {
             GameArea.IsEnabled = false;
-            GameOverBorder.IsEnabled = false;
             GameOverBorder.IsVisible = false;
             ButtonGrid.IsVisible = true;
             Level1Button.IsEnabled = true;
@@ -132,7 +131,6 @@ namespace BrickBreaker
             if (isGameOver)
             {
                 gameTimer?.Stop();
-                stopwatch?.Stop();
                 return;
             }
 
@@ -274,9 +272,11 @@ namespace BrickBreaker
         {
             //make game area invisible and game over message visible
             GameArea.IsVisible = false;
+            GameOverBorder.IsEnabled = true;
             GameOverBorder.IsVisible = true;
+            TryAgainButton.IsEnabled = true;
+            LevelSelectButton.IsEnabled = true;
             isGameOver = true;
-            gameTimer?.Stop();
             stopwatch.Stop();
         }
 
