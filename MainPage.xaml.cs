@@ -1,5 +1,4 @@
-﻿using Android.Telecom;
-using Microsoft.Maui.Layouts;
+﻿using Microsoft.Maui.Layouts;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -19,23 +18,17 @@ namespace BrickBreaker
         private Random random = new Random(4);
 
         public int lives { get; set; } = 3;
-<<<<<<< HEAD
-=======
         public bool[] levelCleared { get; set; } = { false, false, false };
->>>>>>> test
         public int currentLevel { get; set; } = 0;
         public bool isGameOver { get; set; } = false;
 
         //game objects, ball, bricks and paddle, implemented from interface CurrentGame
         public List<Brick> bricks = new List<Brick>();
         public Paddle paddle = new Paddle(0, 0);
-<<<<<<< HEAD
-        public Ball ball = new Ball(200, 400);
         public Record record = new Record(0, "");
-=======
         public List<Ball> balls = new List<Ball>();
+        public Ball ball = new Ball(200, 400, true);
         public int ballCount = 1;
->>>>>>> test
 
         //timer utility, stopwatch to measure elapsed time
         public readonly IDispatcherTimer gameTimer;
@@ -46,6 +39,9 @@ namespace BrickBreaker
         public MainPage()
         {
             InitializeComponent();
+
+            //put ball in balls
+            balls.Add(ball);
 
             //declare timer
             gameTimer = Dispatcher.CreateTimer();
@@ -65,8 +61,6 @@ namespace BrickBreaker
 
         public void LevelSelect()
         {
-            GameArea.IsEnabled = false;
-            GameOverBorder.IsEnabled = false;
             GameOverBorder.IsVisible = false;
             ButtonGrid.IsVisible = true;
             Level1Button.IsEnabled = true;
@@ -95,11 +89,7 @@ namespace BrickBreaker
             {
                 currentLevel = 3;
             }
-            //drawable object to handle the drawing of the game objects, takes in the current game as a parameter
-            drawable = new Drawable(this);
-
-            //sets the drawable object to the graphics view, which will call the Draw method of the drawable object to draw the game objects
-            GameArea.Drawable = drawable;
+            
 
             //starts the game, disables the start button and makes it invisible
             Level1Button.IsEnabled = false;
@@ -109,7 +99,7 @@ namespace BrickBreaker
             Level3Button.IsEnabled = false;
             Level3Button.IsVisible = false;
             ButtonGrid.IsVisible = false;
-            GameArea.IsEnabled = true;
+            GameArea.IsVisible = true;
             StartGame();
             //call timer method to start the game loop
             Timer();
@@ -126,16 +116,26 @@ namespace BrickBreaker
 
         public async Task StartGame()
         {
+            //drawable object to handle the drawing of the game objects, takes in the current game as a parameter
+            drawable = new Drawable(this);
+
+            //sets the drawable object to the graphics view, which will call the Draw method of the drawable object to draw the game objects
+            GameArea.Drawable = drawable;
+
             //reset game variables and start the game
             isGameOver = false;
             lives = 3;
             score = 0;
             timePassed = 0;
             LayBricks(GameArea.Height, GameArea.Width, currentLevel);
-            foreach (var ball in balls) ball.ballMoving = true;
             paddle.X = GameArea.Width / 2 - paddle.paddleWidth / 2;
             paddle.Y = GameArea.Height - paddle.paddleHeight - 40;
-            foreach (var ball in balls) await ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
+            foreach (var ball in balls)
+            {
+                ball.ballMoving = false;
+                await ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
+                ball.ballMoving = true;
+            }
         }
 
         //on tick game updater
@@ -174,7 +174,11 @@ namespace BrickBreaker
                     OnFellOff();
                     balls[i].ballMoving = false;
                     ballCount--;
-                    drawable.RemoveBall(balls[i]);
+                    if (i != 0)
+                    {
+                        drawable.RemoveBall(balls[i]);
+                        balls.RemoveAt(i);
+                    }
                 }
                 balls[i].bounceWalls(GameArea.Width);
                 balls[i].bouncePaddle(paddle);
@@ -190,9 +194,9 @@ namespace BrickBreaker
                         if (bricks[i].hp == 0)
                         {
                             bricks[i].hp--; // Decrease the hit points of the brick
-                            drawable.RemoveBrick(bricks[i]);
                             score++;
                             ScoreLabel.Text = $"Score: {score}";
+                            drawable.RemoveBrick(bricks[i]);
                         }
                     }
                 }
@@ -219,6 +223,7 @@ namespace BrickBreaker
             if (ballCount == 0)
             {
                 lives--;
+                ballCount++;
             }
             LivesLabel.Text = $"Lives: {lives}";
             if (lives <= 0)
@@ -228,7 +233,12 @@ namespace BrickBreaker
             }
             else
             {
-                foreach (var ball in balls) await ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
+                foreach (var ball in balls)
+                {
+                    await ball.resetBall(paddle.X + paddle.paddleWidth / 2, paddle.Y - 30);
+                    ball.ballMoving = true;
+                    
+                }
             }
         }
 
@@ -254,7 +264,8 @@ namespace BrickBreaker
                     bottom = height - (height * 0.4);
                     break;
                 default:
-                    bottom = 0;
+
+                    bottom = height - (height * 0.6);
                     break;
             }
 
@@ -289,12 +300,10 @@ namespace BrickBreaker
             //stops the game and timer
             isGameOver = true;
             gameTimer?.Stop();
-            stopwatch?.Stop();
+            stopwatch?.Stop(); 
+        }
 
-            //level select made visible again
-            LevelSelect();
 
-<<<<<<< HEAD
         public void OnNextLevelButtonClicked(object sender, EventArgs e)
         {
             if (score > bestScore)
@@ -302,16 +311,12 @@ namespace BrickBreaker
                 Preferences.Default.Set("BestScore", score);
             }
             if (record.levelComplete[0] = true && record.levelComplete[1] == true && record.levelComplete[2] == true)
-=======
-            if (levelCleared[0] == true && levelCleared[1] == true && levelCleared[2] == true)
->>>>>>> test
             {
                 GameFinished();
             }else
             {
                 LevelSelect();
             }
-
         }
 
         public void GameOver()
@@ -320,12 +325,9 @@ namespace BrickBreaker
             GameArea.IsVisible = false;
             GameOverBorder.IsVisible = true;
             isGameOver = true;
-<<<<<<< HEAD
             players++;
             Preferences.Default.Set("Players", players);
             gameTimer?.Stop();
-=======
->>>>>>> test
             stopwatch.Stop();
         }
 
@@ -354,20 +356,24 @@ namespace BrickBreaker
 
         private void GameFinished()
         {
-
+            GameFinishedBorder.IsVisible = true;
+            record.timeInSeconds = timePassed;
+            if (NameField.Text != null)
+            {
+                record.name = NameField.Text;
+            }else
+            {
+                record.name = "No Name";
+            }
+            record.bestScore = score;
+            record.id = players;
         }
 
         private void SaveButtonClicked(object sender, EventArgs e)
         {
-            record.timeInSeconds = timePassed;
-            record.name = NameField.Text;
-            record.bestScore = score;
-            record.id = players;
-
             string json = JsonSerializer.Serialize(record);
             string fileName = "Records.json";
-            File.WriteAllText(fileName, json);
-
+            File.AppendAllText(fileName, json);
         }
     }
 }

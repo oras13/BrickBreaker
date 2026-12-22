@@ -90,12 +90,12 @@ namespace BrickBreaker
                 if (minOverlapX < minOverlapY)
                 {
                     // Bounce horizontally
-                    ballSpeedX = -ballSpeedX;
+                    ballSpeedX = -ballSpeedX -10;
                 }
                 else
                 {
                     // Bounce vertically
-                    ballSpeedY = -ballSpeedY;
+                    ballSpeedY = -ballSpeedY -10;
                 }
                 brick.hp--; // Decrease the hit points of the brick
                 return true; // Ball hit the brick
@@ -124,19 +124,7 @@ namespace BrickBreaker
             ballSpeedX = 0;
             await Task.Delay(500);
             ballSpeedX = 240;
-            direction = random.Next(0, 1);
-            switch (direction)
-            {
-                case 0:
-                    ballSpeedY = 240;
-                    break;
-                case 1:
-                    ballSpeedY = -240;
-                    break;
-                default:
-                    ballSpeedY = 240;
-                    break;
-            }
+            ballSpeedY = -240;
         }
     }
 

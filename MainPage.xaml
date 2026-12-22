@@ -137,7 +137,7 @@
             Grid.Row="1"
             Stroke="#2E2E5E"
             StrokeThickness="2"
-            IsEnabled="False">
+            IsVisible="False">
             <StackLayout 
                 VerticalOptions="Center"
                 HorizontalOptions="Center"
