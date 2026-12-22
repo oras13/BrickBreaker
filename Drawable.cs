@@ -58,5 +58,10 @@
         {
             currentGame.bricks.Remove(brick);
         }
+
+        public void RemoveBall(Ball ball)
+        {
+            currentGame.balls.Remove(ball);
+        }
     }
 }
